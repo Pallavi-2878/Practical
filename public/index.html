@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Movie Manager</title>
+</head>
+<body>
+  <h2>Add Movie</h2>
+  <input id="title" placeholder="Title">
+  <input id="isbn" placeholder="ISBN">
+  <input id="director" placeholder="Director">
+  <input id="price" placeholder="Price">
+  <button onclick="addMovie()">Add</button>
+
+  <h2>Movies</h2>
+  <ul id="list"></ul>
+
+  <script>
+    async function loadMovies() {
+      const res = await fetch("/api/movies")
+      const data = await res.json()
+      const list = document.getElementById("list")
+      list.innerHTML = ""
+      data.forEach(b => {
+        const li = document.createElement("li")
+        li.innerHTML = b.title + " - " + b.author + " ₹" + b.price +
+        ` <button onclick="deleteMovie('${b._id}')">Delete</button>`
+        list.appendChild(li)
+      })
+    }
+
+    async function addMovie() {
+      await fetch("/api/movies", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: title.value,
+          isbn: isbn.value,
+          author: author.value,
+          price: price.value
+        })
+      })
+      loadMovies()
+    }
+
+    async function deleteMovie(id) {
+      await fetch("/api/movies/" + id, { method: "DELETE" })
+      loadMovies()
+    }
+
+    loadMovies()
+  </script>
+</body>
+</html>
